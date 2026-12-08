@@ -408,3 +408,9 @@ footer p {
     background: rgb(255 255 255 / 10%);
   }
 }
+
+/* Staging signup and login button spacing */
+#signup-form button[type="submit"],
+#login-form button[type="submit"] {
+  margin-top: 20px;
+}
