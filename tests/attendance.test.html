@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attendance logic tests</title>
+  <style>
+    body { max-width: 760px; margin: 40px auto; padding: 0 18px; font: 16px/1.5 system-ui, sans-serif; }
+    .pass { color: #176b48; }
+    .fail { color: #b42318; }
+  </style>
+  <script src="../js/attendance.js"></script>
+</head>
+<body>
+  <h1>Attendance logic tests</h1>
+  <p id="summary" aria-live="polite">Running tests…</p>
+  <ol id="results"></ol>
+  <script>
+    (() => {
+      const results = document.getElementById("results");
+      const summary = document.getElementById("summary");
+      let passed = 0;
+      let failed = 0;
+      const today = new Date(2026, 5, 1);
+      const settings = { requiredAttendance: 75, startDate: "2026-03-23" };
+
+      function assertEqual(actual, expected, description) {
+        const item = document.createElement("li");
+        const success = actual === expected;
+        item.className = success ? "pass" : "fail";
+        item.textContent = `${success ? "PASS" : "FAIL"}: ${description}${success ? "" : ` (expected ${expected}, got ${actual})`}`;
+        results.appendChild(item);
+        if (success) passed += 1;
+        else failed += 1;
+      }
+
+      const nineteenHeld = Attendance.calculateSubject(settings, {
+        currentAttendance: 80,
+        classesPerWeek: 3,
+        hoursPerClass: 1,
+        classesHeld: 19
+      }, today);
+      assertEqual(nineteenHeld.marginClasses, 1, "19 held at 80% with a 75% rule: miss 1 class");
+      assertEqual(nineteenHeld.marginHours, 1, "19 held at 80%: margin is 1 hour");
+      assertEqual(nineteenHeld.requiredClasses, 0, "19 held at 80%: no required classes");
+
+      const fortyHeld = Attendance.calculateSubject(settings, {
+        currentAttendance: 80,
+        classesPerWeek: 3,
+        hoursPerClass: 1,
+        classesHeld: 40
+      }, today);
+      assertEqual(fortyHeld.marginClasses, 2, "40 held at 80% with a 75% rule: miss 2 classes");
+      assertEqual(fortyHeld.marginHours, 2, "40 held at 80%: margin is 2 hours");
+
+      const estimated = Attendance.calculateSubject(settings, {
+        currentAttendance: 80,
+        classesPerWeek: 3,
+        hoursPerClass: 1,
+        classesHeld: ""
+      }, today);
+      assertEqual(estimated.marginClasses, 2, "Without classes held, estimate from 10 weeks and 3 classes per week");
+
+      const belowRequired = Attendance.calculateSubject(settings, {
+        currentAttendance: 70,
+        classesPerWeek: 3,
+        hoursPerClass: 1,
+        classesHeld: 19
+      }, today);
+      assertEqual(belowRequired.requiredClasses, 4, "Below the rule: attend 4 classes in a row");
+
+      const perfectRule = Attendance.calculateSubject(
+        { requiredAttendance: 100, startDate: settings.startDate },
+        { currentAttendance: 80, classesPerWeek: 3, hoursPerClass: 1, classesHeld: 19 },
+        today
+      );
+      assertEqual(perfectRule.cannotRecover, true, "Below a 100% rule cannot be recovered");
+
+      const noRequirement = Attendance.calculateSubject(
+        { requiredAttendance: 0, startDate: settings.startDate },
+        { currentAttendance: 80, classesPerWeek: 3, hoursPerClass: 1, classesHeld: 19 },
+        today
+      );
+      assertEqual(noRequirement.unlimitedMargin, true, "A 0% rule has no attendance limit");
+
+      const invalid = Attendance.calculateSubject(settings, {
+        currentAttendance: "",
+        classesPerWeek: 3,
+        hoursPerClass: 1,
+        classesHeld: ""
+      }, today);
+      assertEqual(invalid.valid, false, "Empty required input is invalid");
+      assertEqual(invalid.error, "Fill all the boxes above.", "Invalid input message is consistent");
+
+      const invalidHeldCount = Attendance.calculateSubject(settings, {
+        currentAttendance: 80,
+        classesPerWeek: 3,
+        hoursPerClass: 1,
+        classesHeld: 19.5
+      }, today);
+      assertEqual(invalidHeldCount.valid, false, "Classes held must be a whole number");
+
+      summary.textContent = `${passed} passed, ${failed} failed.`;
+      summary.className = failed ? "fail" : "pass";
+    })();
+  </script>
+</body>
+</html>

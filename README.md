@@ -1,10 +1,10 @@
-# KLE BBA LL.B. grade calculator
+# KLE Grade Calculator
 
 A static, browser-based calculator for estimating the semester exam marks needed to reach each grade. It uses plain HTML, CSS, and vanilla JavaScript; there are no frameworks, build steps, external libraries, or backend services. Subject data is saved in the browser's local storage.
 
 ## Run locally
 
-Open `index.html` directly in a modern browser. No server or installation is required. To check the grading calculations, open `tests/grading.test.html` in a browser and review the pass/fail results.
+Open `index.html` directly in a modern browser. No server or installation is required. To check the calculations, open `tests/grading.test.html` and `tests/attendance.test.html` in a browser and review the pass/fail results.
 
 ## Deploy to Netlify
 

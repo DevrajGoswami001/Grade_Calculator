@@ -234,7 +234,7 @@ const TOKEN_KEY = "kle_production_auth_token";
         key: order.keyId,
         amount: order.amount,
         currency: order.currency,
-        name: "KLE BBA LL.B. Grade Calculator",
+        name: "KLE Grade Calculator",
         description: "Lifetime access",
         order_id: order.orderId,
 
