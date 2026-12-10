@@ -44,6 +44,15 @@
       assertEqual(nineteenHeld.marginHours, 1, "19 held at 80%: margin is 1 hour");
       assertEqual(nineteenHeld.requiredClasses, 0, "19 held at 80%: no required classes");
 
+      const screenshotValues = Attendance.calculateSubject(
+        { requiredAttendance: 75, startDate: "2027-01-01" },
+        { currentAttendance: 80, classesPerWeek: "", hoursPerClass: 1, classesHeld: 12 },
+        today
+      );
+      assertEqual(screenshotValues.valid, true, "Known classes held do not depend on the date or weekly estimate");
+      assertEqual(screenshotValues.marginClasses, 0, "12 held at 80%: no additional classes can be missed");
+      assertEqual(screenshotValues.requiredClasses, 0, "12 held at 80%: no additional classes are required");
+
       const fortyHeld = Attendance.calculateSubject(settings, {
         currentAttendance: 80,
         classesPerWeek: 3,

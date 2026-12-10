@@ -37,6 +37,7 @@ const Attendance = (() => {
         : subject.classesHeld
     ).trim();
     const classesHeld = heldText ? readNumber(heldText) : null;
+    const useClassesHeld = classesHeld !== null && classesHeld > 0;
     const startDay = getDayNumber(settings.startDate);
     const todayDay = Math.floor(
       Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000
@@ -49,23 +50,21 @@ const Attendance = (() => {
       currentAttendance === null ||
       currentAttendance < 0 ||
       currentAttendance > 100 ||
-      classesPerWeek === null ||
-      classesPerWeek <= 0 ||
-      classesPerWeek > 6 ||
+      (!useClassesHeld &&
+        (classesPerWeek === null || classesPerWeek <= 0 || classesPerWeek > 6)) ||
       hoursPerClass === null ||
       hoursPerClass <= 0 ||
       (heldText &&
         (classesHeld === null ||
           classesHeld < 0 ||
           !Number.isInteger(classesHeld))) ||
-      startDay === null ||
-      startDay > todayDay
+      (!useClassesHeld && (startDay === null || startDay > todayDay))
     ) {
       return { valid: false, error: "Fill all the boxes above." };
     }
 
     const hours = hoursPerClass;
-    const totalHours = classesHeld > 0
+    const totalHours = useClassesHeld
       ? classesHeld * hours
       : ((todayDay - startDay) / 7) * classesPerWeek * hours;
     const proportion = requiredAttendance / 100;
