@@ -1,5 +1,6 @@
+const EPSILON = 1e-9;
+
 const Attendance = (() => {
-  const EPSILON = 1e-9;
 
   function readNumber(value) {
     if (value === null || value === undefined || String(value).trim() === "") {
@@ -123,7 +124,15 @@ const Attendance = (() => {
     };
   }
 
-  return Object.freeze({ calculateSubject });
+  function formatQuantity(value, singular, plural) {
+    const rounded = Math.round(value);
+    const formatted = Math.abs(value - rounded) < EPSILON
+      ? String(rounded)
+      : String(Number(value.toFixed(2)));
+    return `${formatted} ${Math.abs(value - 1) < EPSILON ? singular : plural}`;
+  }
+
+  return Object.freeze({ calculateSubject, formatQuantity });
 })();
 
 (() => {
@@ -232,17 +241,6 @@ const Attendance = (() => {
     return label;
   }
 
-  function formatNumber(value) {
-    const rounded = Math.round(value);
-    return Math.abs(value - rounded) < EPSILON
-      ? String(rounded)
-      : String(Number(value.toFixed(2)));
-  }
-
-  function quantity(value, singular, plural) {
-    return `${formatNumber(value)} ${Math.abs(value - 1) < EPSILON ? singular : plural}`;
-  }
-
   function makeResult(title, value, hours, invalid, impossible, unlimited) {
     const result = document.createElement("div");
     result.className = "attendance-result";
@@ -263,8 +261,8 @@ const Attendance = (() => {
       classValue.textContent = "Unlimited classes";
       hourValue.textContent = "Unlimited hours";
     } else {
-      classValue.textContent = quantity(value, "class", "classes");
-      hourValue.textContent = quantity(hours, "hour", "hours");
+      classValue.textContent = Attendance.formatQuantity(value, "class", "classes");
+      hourValue.textContent = Attendance.formatQuantity(hours, "hour", "hours");
     }
     result.append(heading, classValue, hourValue);
     return result;

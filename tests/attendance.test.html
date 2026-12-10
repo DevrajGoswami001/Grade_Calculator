@@ -34,6 +34,11 @@
         else failed += 1;
       }
 
+      assertEqual(Attendance.formatQuantity(1, "class", "classes"), "1 class", "Singular class output");
+      assertEqual(Attendance.formatQuantity(2, "class", "classes"), "2 classes", "Plural class output");
+      assertEqual(Attendance.formatQuantity(1, "hour", "hours"), "1 hour", "Singular hour output");
+      assertEqual(Attendance.formatQuantity(2, "hour", "hours"), "2 hours", "Plural hour output");
+
       const nineteenHeld = Attendance.calculateSubject(settings, {
         currentAttendance: 80,
         classesPerWeek: 3,
